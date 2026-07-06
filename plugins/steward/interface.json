@@ -1,0 +1,114 @@
+{
+  "core": "steward",
+  "phases": [
+    "intake",
+    "spec",
+    "build",
+    "review",
+    "gate",
+    "report",
+    "immunize"
+  ],
+  "capabilities": [
+    {
+      "key": "ui-preview",
+      "phases": [
+        "build",
+        "review"
+      ],
+      "optional": true
+    },
+    {
+      "key": "ui-shot",
+      "phases": [
+        "review"
+      ],
+      "optional": true
+    },
+    {
+      "key": "token-guard",
+      "phases": [
+        "review"
+      ],
+      "optional": true
+    },
+    {
+      "key": "contrast-check",
+      "phases": [
+        "review"
+      ],
+      "optional": true
+    },
+    {
+      "key": "e2e-runner",
+      "phases": [
+        "gate"
+      ],
+      "optional": true
+    },
+    {
+      "key": "surface-verify",
+      "contract": "contracts/surface-verify.md",
+      "phases": [
+        "review",
+        "gate"
+      ],
+      "optional": true
+    }
+  ],
+  "values": [
+    {
+      "key": "glossary_path",
+      "phases": [
+        "intake"
+      ],
+      "optional": false
+    },
+    {
+      "key": "spec_dir",
+      "phases": [
+        "spec",
+        "gate"
+      ],
+      "optional": false
+    },
+    {
+      "key": "qa_dir",
+      "phases": [
+        "spec",
+        "gate"
+      ],
+      "optional": false
+    },
+    {
+      "key": "tdd_mode",
+      "phases": [
+        "build"
+      ],
+      "optional": false
+    },
+    {
+      "key": "typecheck_command",
+      "phases": [
+        "build",
+        "gate"
+      ],
+      "optional": false
+    },
+    {
+      "key": "test_command",
+      "phases": [
+        "build",
+        "gate"
+      ],
+      "optional": false
+    },
+    {
+      "key": "build_command",
+      "phases": [
+        "gate"
+      ],
+      "optional": false
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "steward/ui-critic/verdict.schema.json",
+  "title": "UI 비평 기계 판정",
+  "description": "reviewer의 'UI 시각' 관점이 rubric.md 12축으로 채점하고 마지막에 내는 판정. 러너가 이걸 읽어 'PASS까지 루프'를 게이트할 수 있다(프레임워크 중립 — 특정 스택·색체계 전제 없음). PASS는 어느 dimension도 <=2 아니고 failureModes가 전부 false일 때만.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "overall", "dimensions", "failureModes", "mustFix"],
+  "properties": {
+    "screen": { "type": "string", "description": "채점한 화면·표면 이름" },
+    "verdict": { "type": "string", "enum": ["PASS", "NEEDS WORK", "NOT SHIPPABLE"] },
+    "overall": { "type": "number", "minimum": 0, "maximum": 5 },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "rubric.md 12축. 1(최악)~5(최고).",
+      "required": [
+        "infoHygiene", "disclosure", "copy",
+        "hierarchy", "spacing", "depth", "typography", "color", "consistency",
+        "stateIntegration", "feedbackStates",
+        "accessibility"
+      ],
+      "properties": {
+        "infoHygiene": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "disclosure": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "copy": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "hierarchy": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "spacing": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "depth": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "typography": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "color": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "consistency": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "stateIntegration": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "feedbackStates": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "accessibility": { "type": "integer", "minimum": 1, "maximum": 5 }
+      }
+    },
+    "failureModes": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "하나라도 true면 PASS 아님. 각 키는 rubric.md의 실패 모드와 1:1.",
+      "required": [
+        "implementationLeak", "choiceOverload", "jargon",
+        "sizeOnlyHierarchy", "offScale", "shadowMisuse", "colorOveruse", "bespokeOneOff",
+        "detachedSelection", "suppressedFocus", "deadEmptyState",
+        "lowContrast", "colorOnlySignal", "smallTarget"
+      ],
+      "properties": {
+        "implementationLeak": { "type": "boolean", "description": "구현 세부(라이브러리 이름·내부 ID·원시 개수·토큰 형식 문자열)를 유저에게 노출" },
+        "choiceOverload": { "type": "boolean", "description": "한 결정 지점에 동등 가중 옵션 과다 평면 노출, 추천 기본값 없음" },
+        "jargon": { "type": "boolean", "description": "전문용어·시스템 말투·긴 절이 유저 텍스트에 노출" },
+        "sizeOnlyHierarchy": { "type": "boolean", "description": "위계를 크기 단독으로만 신호" },
+        "offScale": { "type": "boolean", "description": "간격·크기·폰트가 선언된 스케일 밖 임의 값" },
+        "shadowMisuse": { "type": "boolean", "description": "정지 요소를 떠오르는 그림자/테두리 상자로, 또는 과대·순검정 그림자" },
+        "colorOveruse": { "type": "boolean", "description": "색이 강조가 아니라 도처에 — 토큰 밖 색 발명 포함" },
+        "bespokeOneOff": { "type": "boolean", "description": "그리드 이탈·재사용 조각 무시·같은 패턴이 화면마다 다르게" },
+        "detachedSelection": { "type": "boolean", "description": "선택·포커스 강조가 요소 격자 밖으로 떠오르는 상자, 또는 fill 색만으로 신호" },
+        "suppressedFocus": { "type": "boolean", "description": "포커스 지시자 제거 후 대체 없음(WCAG F78/F55)" },
+        "deadEmptyState": { "type": "boolean", "description": "피드백 0인 빈 패널, 잘못된 스켈레톤, 1초 미만 스피너, 상황 안 맞는 빈 상태" },
+        "lowContrast": { "type": "boolean", "description": "본문 <4.5:1, 큰 텍스트/비텍스트 <3:1 (WCAG AA)" },
+        "colorOnlySignal": { "type": "boolean", "description": "상태·선택·구분을 색만으로 표현(WCAG 1.4.1)" },
+        "smallTarget": { "type": "boolean", "description": "터치·포인터 타겟 <24x24 CSS px (WCAG 2.5.8 AA)" }
+      }
+    },
+    "mustFix": {
+      "type": "array",
+      "description": "PASS면 빈 배열. 아니면 한 줄씩 구체적 고칠 것(요소 지목 + 실물 값 기준).",
+      "items": { "type": "string" }
+    }
+  }
+}

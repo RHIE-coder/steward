@@ -1,0 +1,13 @@
+{
+  "name": "steward",
+  "owner": {
+    "name": "AgentOppa"
+  },
+  "plugins": [
+    {
+      "name": "steward",
+      "source": "./plugins/steward",
+      "description": "Implementation-first workflow harness for Claude Code and Codex."
+    }
+  ]
+}
