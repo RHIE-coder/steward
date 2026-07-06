@@ -85,13 +85,6 @@ Reload plugins if Claude Code asks you to:
 /reload-plugins
 ```
 
-For local development, add your checkout instead:
-
-```text
-/plugin marketplace add /absolute/path/to/steward
-/plugin install steward@steward
-```
-
 ### Codex
 
 Add the marketplace:
@@ -107,12 +100,6 @@ Open Codex and browse plugins:
 ```
 
 Install **Steward** from the marketplace and start a new thread.
-
-For local development:
-
-```bash
-codex plugin marketplace add /absolute/path/to/steward
-```
 
 ## Initialize a Project
 

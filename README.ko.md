@@ -85,13 +85,6 @@ Claude Code가 요청하면 플러그인을 다시 불러옵니다.
 /reload-plugins
 ```
 
-로컬에서 개발 중인 체크아웃을 쓰려면 아래처럼 추가합니다.
-
-```text
-/plugin marketplace add /absolute/path/to/steward
-/plugin install steward@steward
-```
-
 ### Codex
 
 마켓플레이스를 추가합니다.
@@ -108,18 +101,12 @@ Codex를 열고 플러그인 목록을 봅니다.
 
 마켓플레이스에서 **Steward**를 설치한 뒤 새 대화를 시작합니다.
 
-로컬 개발용 체크아웃을 쓰려면 아래처럼 추가합니다.
-
-```bash
-codex plugin marketplace add /absolute/path/to/steward
-```
-
 ## 프로젝트 초기화
 
 Steward를 적용할 프로젝트를 연 뒤 에이전트에게 요청합니다.
 
 ```text
-Set up Steward in this project.
+이 프로젝트에 Steward 셋업해줘.
 ```
 
 Steward는 해당 저장소에 `.harness/config.yaml`을 만듭니다. 프로젝트에 맞는 명령어와 경로를 채웁니다.
