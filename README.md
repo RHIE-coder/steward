@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  Claude Code + Codex plugin · Windows / macOS / Linux · v0.1.0 · MIT
+  Claude Code + Codex plugin · Windows / macOS / Linux · v0.2.0 · MIT
 </p>
 
 <p align="center">
