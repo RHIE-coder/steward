@@ -40,7 +40,7 @@
 - `prefers-reduced-motion` 존중. 상태를 색만으로 신호 금지.
 
 ## 7. 검증 (surface-verify)
-- 어댑터: 헤드리스 브라우저(예: `.harness/project/impl/adapters/browser.mjs`)로 폼팩터별 렌더 →
+- 어댑터: 헤드리스 브라우저(예: `.harness/steward/project/impl/adapters/browser.mjs`)로 폼팩터별 렌더 →
   텍스트/상호작용 요소의 `{fg, bg(실효), bounds(px), truncated, interactive}`로 정규화 모델을 채움.
 - **실제 배포 프레임으로 렌더**한다 — 아티팩트는 `color-scheme: light` + 뷰포트 메타로 감싸이므로
   그 조건에서만 실제 색이 나온다. 판정은 표면 무관 판정기(surface-checks)가.

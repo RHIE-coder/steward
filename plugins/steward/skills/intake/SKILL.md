@@ -17,8 +17,8 @@ description: 경로 판정이 small 이상인 작업의 첫 단계 — 애매한
 5. 작업 목록을 굳힌다 — 각 todo에 **Why**(어느 요구에서 왔나) / **How**(접근) /
    **What**(완료 기준)을 붙인다. 요구로 추적 안 되는 todo는 넣지 않는다.
 
-산출 .harness/artifacts/<작업폴더>/intake.md (헤더 phase: intake — 본문에 경로 태그 · status: ready · inputs: []). → /spec
+산출 .harness/steward/artifacts/<작업폴더>/intake.md (헤더 phase: intake — 본문에 경로 태그 · status: ready · inputs: []). → /spec
 
-`glossary_path`(값)의 알맹이는 `.harness/config.yaml` 의 `values: glossary_path:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: glossary_path" 라 알린다(값을 추측하지 않는다).
+`glossary_path`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: glossary_path:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: glossary_path" 라 알린다(값을 추측하지 않는다).
 
-위 경로의 `<작업폴더>` 는 빌드 때 박지 않는다 — 실행 시 정한다: `.harness/config.yaml` 의 `feature:` 값이 있으면 그것, 없으면 현재 git 브랜치 이름(소문자로 바꾸고 영숫자 외는 `-` 로 — gate-commit 훅·validate 와 같은 규칙), 둘 다 없으면 `default`. 한 작업의 산출물이 모두 이 한 폴더 아래 모인다(브랜치를 바꾸면 그 브랜치 폴더로 따라간다).
+위 경로의 `<작업폴더>` 는 빌드 때 박지 않는다 — 실행 시 정한다: `.harness/steward/config.yaml` 의 `feature:` 값이 있으면 그것, 없으면 현재 git 브랜치 이름(소문자로 바꾸고 영숫자 외는 `-` 로 — gate-commit 훅·validate 와 같은 규칙), 둘 다 없으면 `default`. 한 작업의 산출물이 모두 `.harness/steward/artifacts/<작업폴더>/` 아래 모인다(브랜치를 바꾸면 그 브랜치 폴더로 따라간다).

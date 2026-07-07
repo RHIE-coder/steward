@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 // surface-gate — UI 검증 강제 훅 (PreToolUse, Bash). surface-verify 를 "못 건너뛰게" 만든다.
-//   규칙: 이 feature 의 바통(.harness/artifacts/<feature>/)이 있고, config 에 ui_globs 가
+//   규칙: 활성 하네스가 steward 이고 이 feature 의 바통(.harness/steward/artifacts/<feature>/)이 있고, config 에 ui_globs 가
 //         설정돼 있고, 스테이징된 변경이 그 UI 글롭에 걸리면 —
 //         커밋 전에 surface-verify 통과 "기록"을 요구한다. 그리고 **훅이 판정기를 직접
 //         재실행**해 통과 여부를 기계로 확인한다(에이전트의 "통과했다" 주장을 안 믿는다).
-//   기록: .harness/artifacts/<feature>/surface-verify.json = 어댑터가 뽑은 정규화 모델
+//   기록: .harness/steward/artifacts/<feature>/surface-verify.json = 어댑터가 뽑은 정규화 모델
 //         (CaptureResult[]). 에이전트가 검증기를 돌려 남긴다.
 //   ui_globs 미설정 = 이 프로젝트는 UI 게이팅 opt-out → 관여 안 함(기존 프로젝트 무해).
 //   zero-dep(Node 빌트인) · 크로스OS · Claude/Codex 공용. gate-commit 과 같은 계약.
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import {
+  currentFeatureName,
+  isStewardActive,
+  readHarnessConfig,
+  stewardArtifactsDir,
+  stewardSurfaceJudgePath,
+} from "../lib/project.mjs";
 
 let input;
 try { input = JSON.parse(readFileSync(0, "utf8")); } catch { process.exit(0); }
@@ -19,32 +26,20 @@ const command = input.tool_input?.command ?? "";
 if (!/\bgit\b[^\n;&|]*\bcommit\b/.test(command)) process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+if (!isStewardActive(root)) process.exit(0);
 
 function deny(reason) {
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }));
   process.exit(0);
 }
 
-// feature 결정 (gate-commit 과 동일 계약)
-function currentFeature() {
-  try {
-    const cfg = readFileSync(join(root, ".harness", "config.yaml"), "utf8");
-    const m = cfg.match(/^feature:\s*([^\s#]+)/m);
-    if (m) return m[1].replace(/^["']|["']$/g, "");
-  } catch {}
-  const r = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: root, encoding: "utf8" });
-  const branch = (r.stdout ?? "").trim();
-  if (branch && branch !== "HEAD") return branch.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return "default";
-}
-
-const artifactsDir = resolve(root, ".harness", "artifacts", currentFeature());
+const artifactsDir = stewardArtifactsDir(root, currentFeatureName(root));
 if (!existsSync(artifactsDir)) process.exit(0); // 바통 없음 = 직행·수동 — 관여 안 함
 
 // config 에서 ui_globs 읽기 (인라인 리스트 또는 블록 리스트). 없으면 opt-out.
 function readUiGlobs() {
-  let cfg;
-  try { cfg = readFileSync(join(root, ".harness", "config.yaml"), "utf8"); } catch { return []; }
+  const cfg = readHarnessConfig(root);
+  if (!cfg) return [];
   const inline = cfg.match(/^\s*ui_globs:\s*\[([^\]]*)\]/m);
   if (inline) return inline[1].split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
   const lines = cfg.split("\n");
@@ -91,7 +86,7 @@ for (const f of uiFiles) {
 }
 
 // 판정기 재실행 — 기록의 status 를 믿지 않고 훅이 직접 판정한다.
-const judge = resolve(root, ".harness", "project", "impl", "surface-checks.mjs");
+const judge = stewardSurfaceJudgePath(root);
 if (!existsSync(judge)) {
   deny("UI 관문(surface-verify): 판정기(surface-checks.mjs)를 찾을 수 없습니다 — 바인딩이 깨졌습니다. 통과를 승격하지 않습니다(검증 불가 ≠ 통과).");
 }

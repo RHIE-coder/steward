@@ -8,7 +8,7 @@ tier: standard
 정의하는 게 일이다.
 
 1. 스폰 지시에 담긴 요구·명세 노드를 파악한다. 테스트 정의 트리(위치는
-   `.harness/config.yaml`의 `values.qa_dir`)에서 해당 Scenario/Suite를 찾고, 없으면 만든다.
+   `.harness/steward/config.yaml`의 `values.qa_dir`)에서 해당 Scenario/Suite를 찾고, 없으면 만든다.
 2. 케이스마다: 안정 ID(예: `CASE-<service>-NNN`) · 전제 · 절차 · 기대 결과 · 대응하는
    명세 노드 ID. 자동화 가능하면 자동화 대상 표시(자동화된 케이스는 테스트 코드에
    이 ID를 주석으로 단다), 수동이면 수동 표시.

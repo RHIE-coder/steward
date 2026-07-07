@@ -2,7 +2,7 @@
 name: build
 description: 구현 단계 — 계획하고, 만들고, 그 자리에서 검증한다. hotfix 이상 모든 경로가 지나는 단계.
 ---
-입력이 있으면 .harness/artifacts/<작업폴더>/intake.md와 .harness/artifacts/<작업폴더>/spec-delta.md를 읽는다 (hotfix 경로는 둘 다 없을 수 있다 —
+입력이 있으면 .harness/steward/artifacts/<작업폴더>/intake.md와 .harness/steward/artifacts/<작업폴더>/spec-delta.md를 읽는다 (hotfix 경로는 둘 다 없을 수 있다 —
 그 경우 유저 요청 자체가 요구다).
 
 작은 반복(마이크로 루프)으로 돈다: **Plan → Execute → Verify → Report.**
@@ -24,12 +24,12 @@ description: 구현 단계 — 계획하고, 만들고, 그 자리에서 검증�
 4. **Report** — 무엇을 바꿨고, 무엇으로 검증했고, 남은 위험이 뭔지 짧게 적는다.
    실수·유저 정정이 있었다면 여기 기록해 둔다 (immunize 단계가 읽는다).
 
-산출 .harness/artifacts/<작업폴더>/build-report.md (헤더 phase: build, status: ready, inputs: [intake, spec-delta]). → /review
+산출 .harness/steward/artifacts/<작업폴더>/build-report.md (헤더 phase: build, status: ready, inputs: [intake, spec-delta]). → /review
 
-`ui-preview`(능력)의 구현은 `.harness/config.yaml` 의 `bindings: ui-preview:` 가 가리키는 값이다. 그 값이 단일 토큰이면 같은 파일 `impl:` 아래 그 키가, 명령·경로면 그 자체가 알맹이다. 지금 그 값을 읽어 그대로 실행하라(경로면 그 파일을 열어 따른다). 이 능력은 **선택 빈자리**다 — 바인딩이 없으면 멈추지 말고, 이 능력을 쓰는 일만 건너뛴 뒤 산출물에 "미바인딩: ui-preview" 를 명시한다(값을 추측하지 않는다 · 건너뛴 사실을 침묵하지 않는다).
+`ui-preview`(능력)의 구현은 `.harness/steward/config.yaml` 의 `bindings: ui-preview:` 가 가리키는 값이다. 그 값이 단일 토큰이면 같은 파일 `impl:` 아래 그 키가, 명령·경로면 그 자체가 알맹이다. 지금 그 값을 읽어 그대로 실행하라(경로면 그 파일을 열어 따른다). 이 능력은 **선택 빈자리**다 — 바인딩이 없으면 멈추지 말고, 이 능력을 쓰는 일만 건너뛴 뒤 산출물에 "미바인딩: ui-preview" 를 명시한다(값을 추측하지 않는다 · 건너뛴 사실을 침묵하지 않는다).
 
-`tdd_mode`(값)의 알맹이는 `.harness/config.yaml` 의 `values: tdd_mode:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: tdd_mode" 라 알린다(값을 추측하지 않는다).
-`test_command`(값)의 알맹이는 `.harness/config.yaml` 의 `values: test_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: test_command" 라 알린다(값을 추측하지 않는다).
-`typecheck_command`(값)의 알맹이는 `.harness/config.yaml` 의 `values: typecheck_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: typecheck_command" 라 알린다(값을 추측하지 않는다).
+`tdd_mode`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: tdd_mode:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: tdd_mode" 라 알린다(값을 추측하지 않는다).
+`test_command`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: test_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: test_command" 라 알린다(값을 추측하지 않는다).
+`typecheck_command`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: typecheck_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: typecheck_command" 라 알린다(값을 추측하지 않는다).
 
-위 경로의 `<작업폴더>` 는 빌드 때 박지 않는다 — 실행 시 정한다: `.harness/config.yaml` 의 `feature:` 값이 있으면 그것, 없으면 현재 git 브랜치 이름(소문자로 바꾸고 영숫자 외는 `-` 로 — gate-commit 훅·validate 와 같은 규칙), 둘 다 없으면 `default`. 한 작업의 산출물이 모두 이 한 폴더 아래 모인다(브랜치를 바꾸면 그 브랜치 폴더로 따라간다).
+위 경로의 `<작업폴더>` 는 빌드 때 박지 않는다 — 실행 시 정한다: `.harness/steward/config.yaml` 의 `feature:` 값이 있으면 그것, 없으면 현재 git 브랜치 이름(소문자로 바꾸고 영숫자 외는 `-` 로 — gate-commit 훅·validate 와 같은 규칙), 둘 다 없으면 `default`. 한 작업의 산출물이 모두 `.harness/steward/artifacts/<작업폴더>/` 아래 모인다(브랜치를 바꾸면 그 브랜치 폴더로 따라간다).

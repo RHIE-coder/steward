@@ -2,7 +2,7 @@
 name: gate
 description: 커밋 전 통합 관문 — 전체 테스트·타입검사·빌드에 더해 정본(기획·QA 문서)과 코드의 어긋남(drift)을 점검할 때.
 ---
-입력 .harness/artifacts/<작업폴더>/build-report.md를 읽는다 (.harness/artifacts/<작업폴더>/findings.md·.harness/artifacts/<작업폴더>/spec-delta.md가 있으면 함께).
+입력 .harness/steward/artifacts/<작업폴더>/build-report.md를 읽는다 (.harness/steward/artifacts/<작업폴더>/findings.md·.harness/steward/artifacts/<작업폴더>/spec-delta.md가 있으면 함께).
 
 이 단계는 strict 게이트다 — 다음을 충족하기 전엔 끝내지 않는다: 전체 테스트·타입검사·빌드 통과 · 변경이 건드린 정본 노드가 갱신됐거나 '명세 영향 없음'이 명시됨.
 
@@ -26,14 +26,14 @@ description: 커밋 전 통합 관문 — 전체 테스트·타입검사·빌드
 3. 하나라도 실패하면 통과시키지 않는다 — 원인을 리포트에 적고 build로 되돌린다.
    "대체로 통과" 같은 얼버무림 금지.
 
-산출 .harness/artifacts/<작업폴더>/gate-report.md (헤더 phase: gate — 검사 결과 표 + drift 판정, status: ready, inputs: [build-report, findings, spec-delta]). → /report
+산출 .harness/steward/artifacts/<작업폴더>/gate-report.md (헤더 phase: gate — 검사 결과 표 + drift 판정, status: ready, inputs: [build-report, findings, spec-delta]). → /report
 
-`e2e-runner`(능력)의 구현은 `.harness/config.yaml` 의 `bindings: e2e-runner:` 가 가리키는 값이다. 그 값이 단일 토큰이면 같은 파일 `impl:` 아래 그 키가, 명령·경로면 그 자체가 알맹이다. 지금 그 값을 읽어 그대로 실행하라(경로면 그 파일을 열어 따른다). 이 능력은 **선택 빈자리**다 — 바인딩이 없으면 멈추지 말고, 이 능력을 쓰는 일만 건너뛴 뒤 산출물에 "미바인딩: e2e-runner" 를 명시한다(값을 추측하지 않는다 · 건너뛴 사실을 침묵하지 않는다).
+`e2e-runner`(능력)의 구현은 `.harness/steward/config.yaml` 의 `bindings: e2e-runner:` 가 가리키는 값이다. 그 값이 단일 토큰이면 같은 파일 `impl:` 아래 그 키가, 명령·경로면 그 자체가 알맹이다. 지금 그 값을 읽어 그대로 실행하라(경로면 그 파일을 열어 따른다). 이 능력은 **선택 빈자리**다 — 바인딩이 없으면 멈추지 말고, 이 능력을 쓰는 일만 건너뛴 뒤 산출물에 "미바인딩: e2e-runner" 를 명시한다(값을 추측하지 않는다 · 건너뛴 사실을 침묵하지 않는다).
 
-`build_command`(값)의 알맹이는 `.harness/config.yaml` 의 `values: build_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: build_command" 라 알린다(값을 추측하지 않는다).
-`qa_dir`(값)의 알맹이는 `.harness/config.yaml` 의 `values: qa_dir:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: qa_dir" 라 알린다(값을 추측하지 않는다).
-`spec_dir`(값)의 알맹이는 `.harness/config.yaml` 의 `values: spec_dir:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: spec_dir" 라 알린다(값을 추측하지 않는다).
-`test_command`(값)의 알맹이는 `.harness/config.yaml` 의 `values: test_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: test_command" 라 알린다(값을 추측하지 않는다).
-`typecheck_command`(값)의 알맹이는 `.harness/config.yaml` 의 `values: typecheck_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: typecheck_command" 라 알린다(값을 추측하지 않는다).
+`build_command`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: build_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: build_command" 라 알린다(값을 추측하지 않는다).
+`qa_dir`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: qa_dir:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: qa_dir" 라 알린다(값을 추측하지 않는다).
+`spec_dir`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: spec_dir:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: spec_dir" 라 알린다(값을 추측하지 않는다).
+`test_command`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: test_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: test_command" 라 알린다(값을 추측하지 않는다).
+`typecheck_command`(값)의 알맹이는 `.harness/steward/config.yaml` 의 `values: typecheck_command:` 가 담은 값이다. 지금 그 값을 읽어 그대로 쓰라(명령이면 그대로 실행한다). 못 찾으면 멈추고 "값 없음: typecheck_command" 라 알린다(값을 추측하지 않는다).
 
-위 경로의 `<작업폴더>` 는 빌드 때 박지 않는다 — 실행 시 정한다: `.harness/config.yaml` 의 `feature:` 값이 있으면 그것, 없으면 현재 git 브랜치 이름(소문자로 바꾸고 영숫자 외는 `-` 로 — gate-commit 훅·validate 와 같은 규칙), 둘 다 없으면 `default`. 한 작업의 산출물이 모두 이 한 폴더 아래 모인다(브랜치를 바꾸면 그 브랜치 폴더로 따라간다).
+위 경로의 `<작업폴더>` 는 빌드 때 박지 않는다 — 실행 시 정한다: `.harness/steward/config.yaml` 의 `feature:` 값이 있으면 그것, 없으면 현재 git 브랜치 이름(소문자로 바꾸고 영숫자 외는 `-` 로 — gate-commit 훅·validate 와 같은 규칙), 둘 다 없으면 `default`. 한 작업의 산출물이 모두 `.harness/steward/artifacts/<작업폴더>/` 아래 모인다(브랜치를 바꾸면 그 브랜치 폴더로 따라간다).

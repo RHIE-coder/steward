@@ -101,6 +101,16 @@ Open Codex and browse plugins:
 
 Install **Steward** from the marketplace and start a new thread.
 
+## Global Install Safety
+
+Installing Steward globally adds its skills and session rules to your agent, but it does not automatically take ownership of every project.
+
+- Multiple harnesses may coexist under `.harness/{plugin_name}/`.
+- Only one harness is active. The active harness is selected by `HARNESS_MAIN` or the gitignored `.harness-main` file.
+- Steward runs only when the active harness is `steward`.
+- If `.harness-main` is missing, hooks stay quiet. Explicit Steward setup creates it with `steward`.
+- Steward-owned config and runtime files live under `.harness/steward/`.
+
 ## Initialize a Project
 
 Open the project where Steward should run, then ask your agent:
@@ -109,10 +119,12 @@ Open the project where Steward should run, then ask your agent:
 Set up Steward in this project.
 ```
 
-Steward creates a `.harness/config.yaml` file for that repository. Fill in the project-specific commands and paths:
+Steward creates `.harness/steward/config.yaml`. If `.harness-main` does not exist, setup also creates it with `steward` so Steward is the active harness. Fill in the project-specific commands and paths:
 
 ```yaml
 core: steward
+managed_by: steward
+schema_version: 1
 
 values:
   tdd_mode: routed
@@ -124,7 +136,7 @@ values:
   glossary_path: "docs/spec/glossary.md"
 
 bindings:
-  ui-preview: "./.harness/project/impl/ui-preview.md"
+  ui-preview: "./.harness/steward/project/impl/ui-preview.md"
   e2e-runner: "npx playwright test"
 ```
 
@@ -153,7 +165,7 @@ Steward puts most of its effort where agent implementation usually fails:
 - it reads the existing codebase before choosing an approach
 - it changes the owning layer instead of scattering rules across screens or call sites
 - it follows the repository's own commands instead of generic guesses
-- it runs type checks, tests, builds, and optional end-to-end gates from `.harness/config.yaml`
+- it runs type checks, tests, builds, and optional end-to-end gates from `.harness/steward/config.yaml` when `.harness-main` or `HARNESS_MAIN` selects `steward`
 - it can open real UI previews, capture screenshots, check contrast, and verify interactions when those bindings exist
 - it reviews changes before the final gate, with deeper review for larger work
 - it records what was verified and what was skipped
@@ -171,7 +183,7 @@ Keeps living product and QA docs aligned with behavior that actually changes. Th
 
 ### Build
 
-Finds the owning code path, makes the smallest correct change, and verifies it with the commands configured in `.harness/config.yaml`. UI work can use project bindings such as `ui-preview`, screenshot capture, or contrast checks.
+Finds the owning code path, makes the smallest correct change, and verifies it with the commands configured in `.harness/steward/config.yaml`. UI work can use project bindings such as `ui-preview`, screenshot capture, or contrast checks.
 
 ### Review
 
@@ -197,7 +209,7 @@ Steward is packaged as a plugin with:
 - hooks for session rules and command-time checks
 - focused agent definitions for review and planning work
 - an interface contract for required commands, paths, and optional capabilities
-- setup helpers that create `.harness/config.yaml` in a consuming project
+- setup helpers that create `.harness/steward/config.yaml`, `.harness/steward/` files, and `.harness-main` when no active harness has been selected
 
 The plugin stays reusable because project-specific details live in the consuming repository, not inside Steward itself.
 

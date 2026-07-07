@@ -15,12 +15,12 @@ description: 프로젝트를 넘겨줄(인수인계할) 시점에 정본을 완�
 - **핵심 기능 누락 금지** — 코드에서 뽑은 기준표와 대조해 "뭐가 빠졌는지"를 센다.
   세지 않으면 비었는지도 모른다.
 
-작업 바통 폴더를 먼저 정한다. `.harness/config.yaml`에 `feature:`가 있으면 그 값을 쓰고,
+작업 바통 폴더를 먼저 정한다. `.harness/steward/config.yaml`에 `feature:`가 있으면 그 값을 쓰고,
 없으면 현재 git 브랜치 이름을 폴더 이름으로 바꿔 쓴다(소문자로 바꾸고 영숫자 외는 `-` 로 —
 다른 단계·강제 훅과 같은 규칙). 브랜치를 못 읽으면 `default`.
-아래의 `{artifact_dir}`는 `.harness/artifacts/<작업이름>/`을 뜻한다. 폴더가 없으면 만든다.
+아래의 `{artifact_dir}`는 `.harness/steward/artifacts/<작업이름>/`을 뜻한다. 폴더가 없으면 만든다.
 
-정본 위치·명령은 `.harness/config.yaml`의 `values:`에서 읽는다 — `spec_dir`(기획 트리) ·
+정본 위치·명령은 `.harness/steward/config.yaml`의 `values:`에서 읽는다 — `spec_dir`(기획 트리) ·
 `qa_dir`(테스트 정의·회차) · `test_command`(자동화 실행). 못 찾으면 멈추고
 "값 없음: <키>"라 알린다(추측 금지).
 

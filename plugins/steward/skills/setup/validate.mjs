@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// agent-engineer validator — .harness/config.yaml(Config) + project/phases/ 를 계약(contract §4)으로 점검.
-// 소유본: .harness/project/impl/validate.mjs (steward 회귀 가드 포함 — canonical 에 없는 것).
-//   build-skills 재빌드가 .harness/core/validate.mjs 사본을 canonical 로 덮으므로,
+// steward validator — .harness/steward/config.yaml(Config) + steward/project/phases/ 를 계약(contract §4)으로 점검.
+// 소유본: .harness/steward/project/impl/validate.mjs (steward 회귀 가드 포함 — canonical 에 없는 것).
+//   build-skills 재빌드가 .harness/steward/core/validate.mjs 사본을 canonical 로 덮으므로,
 //   finish-build 가 이 소유본을 사본으로 복원한다. 수정은 반드시 이 소유본에.
-// 사용법: node validate.mjs [--check] [path/to/.harness/config.yaml]   (기본: .harness/config.yaml)
+// 사용법: node validate.mjs [--check] [path/to/.harness/steward/config.yaml]   (기본: .harness/steward/config.yaml)
 //   --check: 읽기 전용 — 검사만 하고 lock.json 을 갱신하지 않는다 (훅 등 관찰자용).
 // 종료코드: 오류 0건이면 0, 있으면 1, config 없으면 2.
 // 셸·외부 의존 없음(Node 빌트인만) → mac·linux·windows 동일.
@@ -38,12 +38,14 @@ const splitList = (s) => stripComment(s).replace(/^\[|\]$/g, "").split(",").map(
 const DUMP_CFG = process.env.PARSECONFIG_DUMP || null; // 동치 검사용: parseConfig 결과만 덤프하고 종료(아래 훅)
 const argv = process.argv.slice(2);
 const CHECK_ONLY = argv.includes("--check"); // 읽기 전용 — 검사기가 검사 중 상태를 바꾸지 않는다
-const cfgPath = argv.find((a) => a !== "--check") ?? ".harness/config.yaml";
-let harnessDir = null, raw = null;
+const cfgPath = argv.find((a) => a !== "--check") ?? ".harness/steward/config.yaml";
+let stewardDir = null, harnessDir = null, ROOT = null, raw = null;
 if (!DUMP_CFG) {
-  console.log(`agent-engineer validate → ${cfgPath}`);
+  console.log(`steward validate → ${cfgPath}`);
   if (!existsSync(cfgPath)) { err("config.yaml 없음"); process.exit(2); }
-  harnessDir = dirname(cfgPath);
+  stewardDir = dirname(cfgPath);
+  harnessDir = dirname(stewardDir);
+  ROOT = dirname(harnessDir);
   raw = readFileSync(cfgPath, "utf8");
 }
 
@@ -134,10 +136,10 @@ function parseRequire(token) {
   return { key, optional, kind };
 }
 // phase 소스 위치 해석 (`core:` 적재 배선 — build-skills.mjs 의 phaseSourceFile 과 *동치*여야 한다).
-//   - `core:` 없으면(단독 하네스): .harness/project/phases/<name>.md 만.
-//   - `core: <name>` 있으면(재사용 모드): 1) project/phases/<name>.md(있으면 오버라이드 우선) →
+//   - `core:` 없으면(단독 하네스): .harness/steward/project/phases/<name>.md 만.
+//   - `core: <name>` 있으면(재사용 모드): 1) steward/project/phases/<name>.md(있으면 오버라이드 우선) →
 //       2) <root 에서 위로 탐색>/.agentoppa/plugins/<core>/phases/<name>.md(Core 묶음이 든 phase 소스).
-//   root = dirname(harnessDir) (build-skills 의 ROOT 와 동치 — harnessDir=<root>/.harness).
+//   root = dirname(dirname(stewardDir)) (stewardDir=<root>/.harness/steward).
 //   위로 탐색하는 이유: 한 Core 묶음을 여러 프로젝트가 공유(가리켜 재사용)하면 공통 상위에 한 벌 → 단일소스.
 function kebab(s) { return String(s).trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, ""); }
 function findCorePhasesDir(startDir, core) {
@@ -151,11 +153,11 @@ function findCorePhasesDir(startDir, core) {
   }
 }
 function phaseSourceFile(name) {
-  const local = join(harnessDir, "project", "phases", `${name}.md`);
+  const local = join(stewardDir, "project", "phases", `${name}.md`);
   if (existsSync(local)) return local;
   const core = C && C.scalars && C.scalars.core ? kebab(C.scalars.core) : null;
   if (core) {
-    const dir = findCorePhasesDir(join(harnessDir, ".."), core); // <root> 에서 위로.
+    const dir = findCorePhasesDir(ROOT, core); // <root> 에서 위로.
     if (dir) {
       const fromCore = join(dir, `${name}.md`);
       if (existsSync(fromCore)) return fromCore;
@@ -183,6 +185,9 @@ function parsePhase(name) {
 }
 
 const C = parseConfig(raw);
+if (C.scalars.core !== "steward") {
+  err("이 검증기는 steward 전용이다 — .harness/steward/config.yaml 의 core 가 steward 가 아니므로 중단");
+}
 
 // 줄단위 파서가 조용히 먹는 미지원 YAML 문법 사전 차단(조용한 누락 방지).
 //   블록 스칼라(|·>)는 멀티라인이라 이 양식 파서는 마커만 값으로 먹고 본문 줄을 흘린다 → error 로 알린다.
@@ -194,9 +199,8 @@ raw.split(/\r?\n/).forEach((l, li) => {
 
 // --- steward 회귀 가드 ---
 // 무시해야 하는 설계 초안 참조와 작업 바통 main 고정을 다시 들이지 않게 막는다.
-const ROOT = resolve(harnessDir, "..");
 const ignoredDoc = "about-" + "steward";
-const fixedArtifactDir = ".harness/artifacts/" + "main";
+const fixedArtifactDir = ".harness/steward/artifacts/" + "main";
 function listFiles(p, out = []) {
   if (!existsSync(p)) return out;
   const entries = readdirSync(p, { withFileTypes: true });
@@ -228,8 +232,8 @@ if (existsSync(join(ROOT, ignoredDoc + ".md"))) err(`${ignoredDoc}.md 는 stewar
 // 자기 자신 판별 — import.meta.filename 은 Node 20.11 미만에서 undefined 라 가드가
 // 조용히 꺼진다. fileURLToPath 폴백으로 어떤 Node 에서도 SELF 가 잡히게 한다.
 const SELF = resolve(import.meta.filename ?? fileURLToPath(import.meta.url));
-const ownValidate = resolve(ROOT, ".harness", "project", "impl", "validate.mjs");
-const artifactsPrefix = resolve(ROOT, ".harness", "artifacts") + sep;
+const ownValidate = resolve(ROOT, ".harness", "steward", "project", "impl", "validate.mjs");
+const artifactsPrefix = resolve(ROOT, ".harness", "steward", "artifacts") + sep;
 for (const file of scanFiles) {
   const fp = resolve(file);
   if (fp === SELF) continue;
@@ -244,15 +248,15 @@ for (const file of scanFiles) {
   if (fp.startsWith(artifactsPrefix)) continue;
   if (text.includes(fixedArtifactDir)) err(`작업 바통 경로 main 고정 금지: ${file}`);
 }
-// validate 소유본-사본 동기 가드 — 사본(.harness/core/validate.mjs)을 직접 고치면 다음
+// validate 소유본-사본 동기 가드 — 사본(.harness/steward/core/validate.mjs)을 직접 고치면 다음
 // 재빌드(canonical 덮어쓰기)가 지운다. 어긋나면 소유본을 고치고 finish-build 로 반영하라.
 if (existsSync(ownValidate) && SELF !== ownValidate) {
   if (readFileSync(SELF, "utf8") !== readFileSync(ownValidate, "utf8"))
-    err("validate.mjs 사본이 소유본(.harness/project/impl/validate.mjs)과 다름 — 수정은 소유본에, 반영은 finish-build 로");
+    err("validate.mjs 사본이 소유본(.harness/steward/project/impl/validate.mjs)과 다름 — 수정은 소유본에, 반영은 finish-build 로");
 }
 for (const rules of [
   join(ROOT, ".agentoppa", "plugins", "steward", "steward-rules.md"),
-  join(ROOT, ".harness", "project", "hooks", "steward-rules.md"),
+  join(stewardDir, "project", "hooks", "steward-rules.md"),
 ]) {
   if (!existsSync(rules)) continue;
   const text = readFileSync(rules, "utf8");
@@ -294,7 +298,7 @@ if (existsSync(bundleDir)) {
   if (existsSync(skillsRoot)) {
     for (const f of listFiles(skillsRoot)) {
       if (!f.endsWith(".md")) continue;
-      const m = readFileSync(f, "utf8").match(/\.harness\/artifacts\/(?!<작업이름>)[A-Za-z0-9_-]+\//);
+      const m = readFileSync(f, "utf8").match(/\.harness\/steward\/artifacts\/(?!<작업이름>)[A-Za-z0-9_-]+\//);
       if (m) err(`단계 스킬에 작업 바통 경로가 컴파일 시점 이름으로 박힘(${m[0]}) — 빌더 회귀. 런타임 결정 산문으로 되돌리라: ${f}`);
     }
   }
@@ -344,7 +348,7 @@ const cards = {};
 for (const name of seq) {
   if (cards[name]) continue;
   const card = parsePhase(name);
-  if (!card) warn(`phase '${name}' 정의 없음: project/phases/${name}.md (project/phases 미정의?)`);
+  if (!card) warn(`phase '${name}' 정의 없음: steward/project/phases/${name}.md (steward/project/phases 미정의?)`);
   else cards[name] = card;
 }
 
@@ -369,6 +373,7 @@ for (const name of seq) {
     if (rq.optional) continue;
     if (rq.kind === "value") {
       if (!(rq.key in C.values)) err(`'${name}'의 값-빈자리 '${rq.key}'가 config.values 에 없음`);
+      else if (C.values[rq.key] === "") err(`'${name}'의 값-빈자리 '${rq.key}'가 비어 있음`);
     } else { // capability
       if (!(rq.key in C.bindings)) {
         err(`'${name}'의 능력-빈자리 '${rq.key}'가 config.bindings 에 없음 (미바인딩)`);
@@ -377,7 +382,7 @@ for (const name of seq) {
         const looksLikeKey = /^[A-Za-z0-9][\w-]*$/.test(impl); // 'playwright' 처럼 단일 토큰 = impl 키 추정.
         if (looksLikeKey && !(impl in C.impl) && !(impl in C.values))
           err(`'${name}'의 능력 '${rq.key}' → '${impl}' 구현 정의 없음 (config.impl 에 '${impl}' 없음)`);
-        // 우변이 명령("npx ...")·경로("./project/impl/..")면 인라인으로 보고 통과.
+        // 우변이 명령("npx ...")·경로("./.harness/steward/project/impl/..")면 인라인으로 보고 통과.
       }
     }
   }
@@ -395,7 +400,7 @@ for (const cap of boundCaps) {
   // 모듈 경로 결정: 우변이 경로면 그것, 단일 토큰이면 impl[토큰] 이 경로일 때.
   const path = /[./]/.test(rhs) ? rhs : (C.impl[rhs] || null);
   if (!path || !/\.md$/.test(path)) continue; // 인라인 명령·.mjs 실행기는 provides 점검 대상 아님.
-  const abs = join(harnessDir, path);
+  const abs = /^\.\/?\.harness\//.test(path) || path.startsWith(".harness/") ? join(ROOT, path.replace(/^\.\//, "")) : join(stewardDir, path);
   if (!existsSync(abs)) continue; // 부재 단정 금지 — 적재 전일 수 있음.
   const pm = readFileSync(abs, "utf8").match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
   const prov = pm && (pm[1].split(/\r?\n/).map((l) => l.match(/^provides:\s*(.+)$/)).find(Boolean) || [])[1];
@@ -412,7 +417,7 @@ function currentFeature() {
   if (branch && branch !== "HEAD") return branch.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return "default";
 }
-const fdir = join(harnessDir, "artifacts", currentFeature());
+const fdir = join(stewardDir, "artifacts", currentFeature());
 if (existsSync(fdir)) {
   const lockPath = join(fdir, "lock.json");
   let lock = null;

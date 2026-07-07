@@ -101,6 +101,16 @@ Codex를 열고 플러그인 목록을 봅니다.
 
 마켓플레이스에서 **Steward**를 설치한 뒤 새 대화를 시작합니다.
 
+## 전역 설치 안전성
+
+Steward를 전역으로 설치하면 에이전트에 스킬과 세션 규칙이 추가됩니다. 하지만 모든 프로젝트를 자동으로 steward 소유로 바꾸지는 않습니다.
+
+- 여러 하네스는 `.harness/{plugin_name}/` 아래에 공존할 수 있습니다.
+- 실제로 실행되는 하네스는 하나뿐입니다. 활성 하네스는 `HARNESS_MAIN` 또는 gitignore 되는 `.harness-main` 파일이 정합니다.
+- Steward는 활성 하네스가 `steward`일 때만 작동합니다.
+- `.harness-main`이 없으면 훅은 조용히 빠집니다. 명시적으로 Steward 셋업을 요청하면 setup이 `steward` 값으로 만듭니다.
+- steward가 소유한 설정과 실행 파일, 산출물은 `.harness/steward/` 아래에 둡니다.
+
 ## 프로젝트 초기화
 
 Steward를 적용할 프로젝트를 연 뒤 에이전트에게 요청합니다.
@@ -109,10 +119,12 @@ Steward를 적용할 프로젝트를 연 뒤 에이전트에게 요청합니다.
 이 프로젝트에 Steward 셋업해줘.
 ```
 
-Steward는 해당 저장소에 `.harness/config.yaml`을 만듭니다. 프로젝트에 맞는 명령어와 경로를 채웁니다.
+Steward는 해당 저장소에 `.harness/steward/config.yaml`을 만듭니다. `.harness-main`이 없으면 `steward` 값으로 만들어 Steward를 활성 하네스로 둡니다. 프로젝트에 맞는 명령어와 경로를 채웁니다.
 
 ```yaml
 core: steward
+managed_by: steward
+schema_version: 1
 
 values:
   tdd_mode: routed
@@ -124,7 +136,7 @@ values:
   glossary_path: "docs/spec/glossary.md"
 
 bindings:
-  ui-preview: "./.harness/project/impl/ui-preview.md"
+  ui-preview: "./.harness/steward/project/impl/ui-preview.md"
   e2e-runner: "npx playwright test"
 ```
 
@@ -152,7 +164,7 @@ Steward는 에이전트 구현이 자주 무너지는 지점을 정면으로 막
 - 요구를 잘못 이해한 채 구현하지 않도록 intake에서 완료 기준을 맞춥니다.
 - 겉으로 보이는 화면이나 호출부만 고치지 않고, 동작을 책임지는 코드 위치를 찾습니다.
 - 규칙을 여러 화면에 흩뿌리지 않고, 가능한 한 한 곳에서 강제합니다.
-- 저장소가 지정한 타입체크, 테스트, 빌드 명령을 실제로 실행합니다.
+- `.harness-main` 또는 `HARNESS_MAIN` 이 `steward` 를 가리킬 때 저장소가 지정한 타입체크, 테스트, 빌드 명령을 실제로 실행합니다.
 - 바인딩이 있으면 실제 화면을 열고, 스크린샷·대비·상호작용까지 확인합니다.
 - 최종 게이트 전에 구현을 리뷰하고, 큰 작업은 더 많은 관점으로 봅니다.
 - 무엇을 확인했고 무엇을 확인하지 못했는지 마지막 보고에 남깁니다.
@@ -170,7 +182,7 @@ Steward는 에이전트 구현이 자주 무너지는 지점을 정면으로 막
 
 ### Build
 
-동작을 책임지는 코드 위치를 찾고, 가장 작고 올바른 변경을 합니다. 그런 다음 `.harness/config.yaml`에 적힌 명령으로 확인합니다. 화면 작업은 `ui-preview`, 스크린샷, 대비 검사 같은 프로젝트 바인딩을 사용할 수 있습니다.
+동작을 책임지는 코드 위치를 찾고, 가장 작고 올바른 변경을 합니다. 그런 다음 `.harness/steward/config.yaml`에 적힌 명령으로 확인합니다. 화면 작업은 `ui-preview`, 스크린샷, 대비 검사 같은 프로젝트 바인딩을 사용할 수 있습니다.
 
 ### Review
 
@@ -196,7 +208,7 @@ Steward에는 다음이 들어 있습니다.
 - 세션 규칙과 명령 실행 전 검사용 훅
 - 리뷰와 계획 작업을 위한 보조 에이전트 정의
 - 필수 명령어, 경로, 선택 능력을 선언하는 인터페이스 계약
-- 소비 프로젝트에 `.harness/config.yaml`을 만드는 셋업 도우미
+- 소비 프로젝트에 `.harness/steward/config.yaml`, `.harness/steward/` 파일, 활성 하네스가 없을 때 `.harness-main`을 만드는 셋업 도우미
 
 프로젝트별 세부사항은 Steward 안이 아니라 소비하는 저장소 안에 둡니다. 그래서 같은 Steward 플러그인을 여러 프로젝트에서 재사용할 수 있습니다.
 
