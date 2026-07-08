@@ -262,8 +262,8 @@ for (const rules of [
   const text = readFileSync(rules, "utf8");
   if (!text.includes("첫 응답의 첫 줄은 반드시 판정 태그"))
     err(`경로 판정 자기 점검 문구 없음: ${rules}`);
-  if (!text.includes("[상담]"))
-    err(`작업 아님 판정 태그 [상담] 없음: ${rules}`);
+  if (!text.includes("[consult]"))
+    err(`작업 아님 판정 태그 [consult] 없음: ${rules}`);
 }
 // 훅 배선 가드 — "재빌드 후 finish-build 누락"을 잡는다. build-skills 는 묶음의 hooks.json 을
 // 기본 게이트(gate-review)로 덮고 always-on.md 를 AgentOppa 정본으로 되돌리므로,

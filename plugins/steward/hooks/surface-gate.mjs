@@ -34,7 +34,7 @@ function deny(reason) {
 }
 
 const artifactsDir = stewardArtifactsDir(root, currentFeatureName(root));
-if (!existsSync(artifactsDir)) process.exit(0); // 바통 없음 = 직행·수동 — 관여 안 함
+if (!existsSync(artifactsDir)) process.exit(0); // 바통 없음 = direct·수동 — 관여 안 함
 
 // config 에서 ui_globs 읽기 (인라인 리스트 또는 블록 리스트). 없으면 opt-out.
 function readUiGlobs() {

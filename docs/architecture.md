@@ -74,12 +74,12 @@ Claude Code·Codex가 플러그인 표준으로 자동 로드하는 폴더는 `s
 
 2. 유저가 커맨드 없이 그냥 말한다 (예: "로그인 버그 고쳐줘")
    → 에이전트가 steward-rules.md 규칙대로 요청을 분류해 태그를 먼저 보임
-      [직행] / [hotfix] / [small] / [feature] / [greenfield] / [상담]
+      [direct] / [hotfix] / [small] / [feature] / [greenfield] / [consult]
 
 3. 태그에 따라 정해진 skills/ 를 순서대로 호출
    예) [small]   → intake(축약) → build → review(관점 1개) → gate → report
    예) [feature] → intake → spec → build → review(관점 최대 5개 병렬) → gate → report
-   예) [상담]    → consult 스킬 하나만, 파일 수정 없이 답만
+   예) [consult]  → consult 스킬 하나만, 파일 수정 없이 답만
 
 4. 각 단계는 .harness/steward/artifacts/<feature>/ 아래 산출물을 남기고 다음 단계로 넘김
    intake.md → spec-delta.md → build-report.md → findings.md → gate-report.md → closeout.md

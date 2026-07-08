@@ -28,7 +28,7 @@ steward 지식은 세 곳에 흩어져 산다 — 항상 지키는 규칙·각 �
 
 | 유저가 묻는 것 | 읽을 정본 | 답하는 법 |
 |---|---|---|
-| "steward가 뭐야" · 전체 흐름 | `steward-rules.md` (세션에 주입된 그 규칙의 원본) | 경로 5종(직행·hotfix·small·feature·greenfield)과 단계 흐름을 요약 |
+| "steward가 뭐야" · 전체 흐름 | `steward-rules.md` (세션에 주입된 그 규칙의 원본) | 경로 5종(direct·hotfix·small·feature·greenfield)과 단계 흐름을 요약 |
 | "○○ 단계 뭐 해?" | `skills/○○/SKILL.md` (+ 상세 절차는 `phases/○○.md`) | 그 단계 하나만 — 하는 일·언제 도는지 |
 | "지금 내 요청은 어느 경로?" | 경로 판정 규칙(`steward-rules.md`) | 규칙에 비춰 태그 하나 + 한 줄 근거 |
 | 어떤 단계·스킬이 있나 | `skills/` 디렉터리 목록 | 있는 것만 — 없는 걸 지어내지 않는다 |

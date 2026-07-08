@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  Claude Code + Codex plugin · Windows / macOS / Linux · v0.2.0 · MIT
+  Claude Code + Codex plugin · Windows / macOS / Linux · v0.3.0 · MIT
 </p>
 
 <p align="center">
@@ -148,12 +148,12 @@ Steward starts every request by choosing the smallest route that can handle the 
 
 | Route | Use it for | What happens |
 |---|---|---|
-| `직행` | Tiny, obvious edits | Change, verify, report |
+| `direct` | Tiny, obvious edits | Change, verify, report |
 | `hotfix` | Very small urgent fixes | Build, gate |
 | `small` | Clear scoped work | Align intent, build, review, gate, report |
 | `feature` | New behavior or meaningful product changes | Align intent, sync specs, build, review, gate, report |
 | `greenfield` | New surfaces, services, or apps | Full workflow with deeper design and spec sync |
-| `상담` | Questions, analysis, code review, research | Read-only answer, no file edits |
+| `consult` | Questions, analysis, code review, research | Read-only answer, no file edits |
 
 Each route keeps the same principle: apply the right amount of process for the size and risk of the change.
 

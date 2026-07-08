@@ -2,7 +2,7 @@
 // gate-commit — 커밋 전 관문 훅 (PreToolUse, Bash). steward 의 gate=strict 를 강제한다.
 // 규칙: 활성 하네스가 steward 이고 이 feature 의 작업 바통 폴더(.harness/steward/artifacts/<feature>/)가 존재하면
 //       (= 하네스 단계를 밟는 작업이 진행 중이면) gate-report.md 가 status: ready 여야
-//       git commit 을 허용한다. 바통 폴더가 없으면(직행·수동 작업) 관여하지 않는다.
+//       git commit 을 허용한다. 바통 폴더가 없으면(direct·수동 작업) 관여하지 않는다.
 // zero-dep(Node 빌트인만) · 크로스OS · Claude/Codex 공용.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,7 +32,7 @@ const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 if (!isStewardActive(root)) process.exit(0);
 
 const artifactsDir = stewardArtifactsDir(root, currentFeatureName(root));
-if (!existsSync(artifactsDir)) process.exit(0); // 바통 없음 = 직행·수동 — 관여 안 함
+if (!existsSync(artifactsDir)) process.exit(0); // 바통 없음 = direct·수동 — 관여 안 함
 
 // 하네스 계약 점검 — 바통이 있는 작업은 커밋 전에 validate 를 자동 실행한다.
 // (회귀·소유본 동기 가드의 발화 표면이 수동 실행뿐이면 가드가 있어도 안 돈다 — 커밋마다 발화.)

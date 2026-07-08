@@ -1,7 +1,7 @@
 ---
 name:     intake
 desc:     "경로 판정이 small 이상인 작업의 첫 단계 — 애매한 요구를 캐물어 못박고, Why/How/What이 달린 작업 목록으로 굳힐 때."
-when:     "경로 판정이 small 이상 (직행·hotfix는 이 단계를 건너뛴다)"
+when:     "경로 판정이 small 이상 (direct·hotfix는 이 단계를 건너뛴다)"
 consumes: []
 produces: intake
 gate:     "유저가 요약을 확인(OK)했고, todo 각 항목에 Why/How/What이 붙어 있다"
